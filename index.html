@@ -16,7 +16,7 @@
   #stage {
     position: relative;
     width: 100%;
-    --h: 10400;                      /* ページ全体の高さ(設計座標)。大きくすると下にスクロールできる範囲が増える */
+    --h: 12679;                      /* ページ全体の高さ(設計座標)。大きくすると下にスクロールできる範囲が増える */
     aspect-ratio: calc(1088 / var(--h));
     overflow: hidden;
     background: #000;
@@ -123,7 +123,26 @@
   <img class="layer" src="layers/mizu.webp" style="--x:0; --y:3708.7; --w:1088" alt=""> <!-- 水面 -->
   <canvas class="layer" id="shadow" width="1600" height="1340" style="--x:0; --y:3729.1; --w:1088"></canvas> <!-- 山の下の影(mizu.webp の y=1960〜3300 を、横の帯ごとに少しずらして描き直す。山 yama はこの上に重なる) -->
   <img class="layer" src="layers/mizu-lower.webp" style="--x:0; --y:6047; --w:1088" alt=""> <!-- 下の湖の水面(新しい絵。上端は mizu.webp と同じ模様でつながる。滝つぼの波紋 takitsubo はこの上に重なる。画像は 712px 幅) -->
-  <img class="layer" src="layers/stream.webp" style="--x:0; --y:6899; --w:1088" alt=""> <!-- 鳥の下に続く絵(シダ・岩・すずらん・クローバー)。見本 mihon.png の y=810 から下の1枚絵で、上端 140px はなだらかに透明。パーツが届いたら分けて差し替える -->
+  <!-- ピンクの鳥の下の場面(奥から手前の順)。位置は見本 mihon.png と照合: 設計座標 = mihon の px × 0.68(縦は + 6348.2) -->
+  <img class="layer" src="layers/iwa.webp" style="--x:-0.7; --y:7909.1; --w:1088.0" alt=""> <!-- 岩と地面 -->
+  <img class="layer" src="layers/asahi.webp" style="--x:0.0; --y:7681.0; --w:1088.0" alt=""> <!-- 朝日の光の筋 -->
+  <img class="layer" src="layers/shida-lower.webp" style="--x:-380.1; --y:7901.7; --w:871.8" alt=""> <!-- シダ(左下の濃い色) -->
+  <img class="layer" src="layers/shida-left.webp" style="--x:-119.3; --y:6945.2; --w:758.9" alt=""> <!-- シダ(左上) -->
+  <img class="layer" src="layers/shida-right.webp" style="--x:519.5; --y:7342.0; --w:792.9" alt=""> <!-- シダ(右) -->
+  <img class="layer" src="layers/hana.webp" style="--x:423.3; --y:8150.1; --w:247.5" alt=""> <!-- 白い花 -->
+  <img class="layer" src="layers/suzuran-happa-l.webp" style="--x:-181.2; --y:8542.6; --w:522.2" alt=""> <!-- すずらん(左)の葉 -->
+  <img class="layer" src="layers/suzuran-kuki-l.webp" style="--x:-19.2; --y:8581.2; --w:341.4" alt=""> <!-- すずらん(左)の茎 -->
+  <img class="layer" src="layers/suzuran-hana-l.webp" style="--x:49.6; --y:8590.5; --w:308.0" alt=""> <!-- すずらん(左)の花 -->
+  <img class="layer" src="layers/suzuran-happa-r1.webp" style="--x:732.2; --y:8347.9; --w:527.0" alt=""> <!-- すずらん(右上)の葉(反転・縮小) -->
+  <img class="layer" src="layers/suzuran-kuki-r1.webp" style="--x:753.3; --y:8398.1; --w:351.6" alt=""> <!-- すずらん(右上)の茎(反転・縮小) -->
+  <img class="layer" src="layers/suzuran-hana-r1.webp" style="--x:721.5; --y:8412.7; --w:306.0" alt=""> <!-- すずらん(右上)の花(反転・縮小) -->
+  <img class="layer" src="layers/suzuran-happa-r2.webp" style="--x:715.2; --y:8566.2; --w:611.3" alt=""> <!-- すずらん(右下)の葉(反転・縮小) -->
+  <img class="layer" src="layers/suzuran-kuki-r2.webp" style="--x:742.8; --y:8646.1; --w:429.8" alt=""> <!-- すずらん(右下)の茎(反転・縮小) -->
+  <img class="layer" src="layers/suzuran-hana-r2.webp" style="--x:714.5; --y:8674.7; --w:351.6" alt=""> <!-- すずらん(右下)の花(反転・縮小) -->
+  <img class="layer" src="layers/asahi-kirakira.webp" style="--x:-13.6; --y:7215.9; --w:1228.1" alt=""> <!-- 朝日の光の粒 -->
+  <img class="layer" src="layers/kusa.webp" style="--x:106.8; --y:8732.3; --w:1145.1" alt=""> <!-- 手前の葉の枝 -->
+  <img class="layer" src="layers/tentoumushi.webp" style="--x:707.7; --y:9298.2; --w:83.6" alt=""> <!-- てんとう虫 -->
+  <img class="layer" src="layers/ichigo.webp" style="--x:-41.8; --y:9582.8; --w:750.0" alt=""> <!-- 野いちご -->
   <img class="layer tsubo tsubo1" src="layers/takitsubo1.webp" style="--x:0; --y:5415.5; --w:1088" alt=""> <!-- 滝つぼの波紋 1→2→3→2 と繰り返す。岩(苔)の後ろに置く -->
   <img class="layer tsubo tsubo2" src="layers/takitsubo2.webp" style="--x:0; --y:5415.5; --w:1088" alt="">
   <img class="layer tsubo tsubo3" src="layers/takitsubo3.webp" style="--x:0; --y:5415.5; --w:1088" alt="">
@@ -153,7 +172,7 @@
   <img class="layer branch" src="layers/ki2-right.webp" style="--x:544; --y:4245.9; --w:598.4; transform-origin:90.91% 57.5%" alt="">
   <img class="layer branch lower" src="layers/ki1-left.webp" style="--x:-54.4; --y:4487.9; --w:598.4; transform-origin:3.2% 97.8%" alt="">
   <img class="layer branch lower" src="layers/ki1-right.webp" style="--x:544; --y:4537.9; --w:598.4; transform-origin:96.4% 94.3%" alt=""> <!-- 下の枝は、上の枝 ki.png を左右反転したもの。支点は木の根元(画面の外、幹の下端) -->
-  <p class="ending" style="--y:10270; --fs:30">To be continued</p> <!-- 絵の下の黒い余白の中央の文字 -->
+  <p class="ending" style="--y:12450; --fs:30">To be continued</p> <!-- 最下部の地面の中央の文字 -->
 </div>
 
 <script>
