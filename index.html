@@ -162,7 +162,7 @@
   <img class="layer sun-dot" src="layers/asahi-kirakira2.webp" style="--x:-13.6; --y:7215.9; --w:1228.1" alt="">
   <img class="layer sun-dot" src="layers/asahi-kirakira3.webp" style="--x:-13.6; --y:7215.9; --w:1228.1" alt="">
   <img class="layer plant" src="layers/kusa.webp" style="--x:106.8; --y:8732.3; --w:1145.1" alt="" data-plant="kusa" data-pivot="1160.8,9850.9"> <!-- 手前の葉の枝 -->
-  <img id="tento" class="layer" src="layers/tentoumushi.webp" style="--x:707.7; --y:9298.2; --w:83.6" alt=""> <!-- てんとう虫(手前の葉の枝の上を歩く) -->
+  <img id="tento" class="layer" src="layers/tentoumushi.webp" style="--x:707.7; --y:9298.2; --w:83.6" alt=""> <!-- てんとう虫(手前の葉の枝を一度だけ登って止まる) -->
   <img class="layer plant" src="layers/ichigo.webp" style="--x:-41.8; --y:9582.8; --w:750.0" alt="" data-plant="ichigo" data-pivot="-14.6,10330.8"> <!-- 野いちご(ichigo.png の上 990 行。設計座標 10196 より下は次の黒い面で隠し、実は見せない) -->
   <div class="layer floor" style="--x:0; --y:10196; --w:1088"></div> <!-- 絵の下端より下の黒い面 -->
   <img class="layer tsubo tsubo1" src="layers/takitsubo1.webp" style="--x:0; --y:5415.5; --w:1088" alt=""> <!-- 滝つぼの波紋 1→2→3→2 と繰り返す。岩(苔)の後ろに置く -->
@@ -667,7 +667,7 @@ const BRANCH_SPEED = 1.6;       // 揺れの速さ(大きいほど速い)
 })();
 </script>
 <script>
-// ===== 下の場面: 植物の揺れ・光の粒の明滅・てんとう虫の散歩 =====
+// ===== 下の場面: 植物の揺れ・光の粒の明滅・てんとう虫の木登り =====
 // 植物ごとの揺れ: amp = 揺れる角度(度) / period = 1往復のおおよその秒数。回転の中心は各 <img> の data-pivot(茎の根元、設計座標)
 const PLANTS = {
   shidaLeft: { amp: 1.2, period: 7 },  shidaRight: { amp: 1.2, period: 8 },  shidaLower: { amp: 1.1, period: 7.5 },
@@ -679,21 +679,13 @@ const BELL_SWAY    = 6;      // すずらんの花 1 輪の揺れ(度)
 const BELL_PERIOD  = 2.6;    // 花の揺れの 1 往復の秒数
 const SUN_MIN      = 0.15;   // 朝日の光の粒の一番暗いときの明るさ(0〜1)
 const SUN_PERIODS  = [5, 6.5, 8];   // 3 枚の粒それぞれの明滅の秒数(大きいほどゆっくり)
-const TENTO_CYCLE  = 24;     // てんとう虫の散歩 1 周の秒数
+const TENTO_SPEED  = 32;     // てんとう虫が登る速さ(設計座標 px/秒)。小さいほどゆっくり
+const TENTO_DELAY  = 0.8;    // 画面に見えてから登り始めるまでの秒数
 const TENTO_WIGGLE = 4;      // 歩くときの体の振れ(度)
-// てんとう虫の歩く道(設計座標。手前の葉の枝の主な茎。先頭が左上)。TENTO_HOME = 最初にいる点の番号
+// てんとう虫の登る道(設計座標。手前の葉の枝の主な茎。先頭が上、最後が下)。下の端から登り始め、上の端で止まる(1 回だけ)
+// TENTO_HOME = <img id="tento"> を置いてある位置に当たる点の番号
 const TENTO_PATH = [[487.6,9179.7],[548.8,9216.5],[616.8,9257.3],[678,9298.1],[749.4,9342.3],[814,9396],[868.4,9446.3],[909.2,9488.5]];
 const TENTO_HOME = 4;
-// 散歩の予定 [始まる割合, 終わる割合, 点の番号(から, まで), 体の向き(から, まで。0=左上向き, 180=右下向き)]
-const TENTO_PLAN = [
-  [0,    0.12, 4, 4,   0,   0],   // 休む
-  [0.12, 0.34, 4, 0,   0,   0],   // 上へ歩く
-  [0.34, 0.40, 0, 0,   0,   0],
-  [0.40, 0.45, 0, 0,   0, 180],   // 向きを変える
-  [0.45, 0.78, 0, 7, 180, 180],   // 下へ歩く
-  [0.78, 0.83, 7, 7, 180, 360],   // 向きを変える
-  [0.83, 1,    7, 4, 360, 360],   // 元の場所へ戻る
-];
 (function(){
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const stage = document.getElementById('stage');
@@ -721,17 +713,24 @@ const TENTO_PLAN = [
   const at = u => { const i = Math.min(Math.floor(u), TENTO_PATH.length - 2), f = u - i, a = TENTO_PATH[i], b = TENTO_PATH[i + 1];
     return { p: [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], dir: heading(i) * (1 - f) + heading(i + 1) * f }; };
   const home = at(TENTO_HOME);
+  // 道の長さに合わせて登る。見えたら一度だけ登り始める(撮影モードでは上で止まったまま)
+  const length = TENTO_PATH.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - TENTO_PATH[i][0], p[1] - TENTO_PATH[i][1]), 0);
+  const duration = length / TENTO_SPEED;
+  let start = null;
+  const tio = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { start = performance.now() / 1000 + TENTO_DELAY; tio.disconnect(); } }, { threshold: 1 });
+  tio.observe(tento);
   function walk(t){
-    const cycle = 1 / loopFreq(1 / TENTO_CYCLE), r = (t % cycle) / cycle;
-    const s = TENTO_PLAN.find(s => r < s[1]) || TENTO_PLAN[TENTO_PLAN.length - 1];
-    const k = (r - s[0]) / (s[1] - s[0]), e = k * k * (3 - 2 * k);
-    const here = at(s[2] + (s[3] - s[2]) * e), moving = s[2] !== s[3] || s[4] !== s[5];
-    const wig = moving ? TENTO_WIGGLE * wave(t, 0.25, 0) * Math.min(1, k * 8, (1 - k) * 8) : 0;
+    const k = LOOP_SEC ? 1 : start === null ? 0 : Math.min(1, Math.max(0, t - start) / duration);
+    const ramp = 0.08;                                                          // 歩き始めと止まり際だけ、ゆるやかにする割合
+    const e = (k < ramp ? k * k / (2 * ramp) : k > 1 - ramp ? 1 - ramp - (1 - k) * (1 - k) / (2 * ramp) : k - ramp / 2) / (1 - ramp);
+    const here = at((TENTO_PATH.length - 1) * (1 - e));
+    const wig = k > 0 && k < 1 ? TENTO_WIGGLE * wave(t, 0.3, 0) * Math.min(1, k * 20, (1 - k) * 20) : 0;
     const sway = plantAngle('kusa', t);                                        // 枝といっしょに揺れる
     const p = rot([center[0] + here.p[0] - home.p[0], center[1] + here.p[1] - home.p[1]], kusa.pivot, sway);
-    const a = here.dir - home.dir + s[4] + (s[5] - s[4]) * e + wig + sway;
+    const a = here.dir - home.dir + wig + sway;
     tento.style.transform = 'translate(' + cq(p[0] - center[0]) + ',' + cq(p[1] - center[1]) + ') rotate(' + a.toFixed(2) + 'deg)';
   }
+  walk(0);                                                                     // 登り始めるまで、下の端で待つ
   const seen = new Set(); let running = false, last = 0;
   const io = new IntersectionObserver(es => { es.forEach(x => x.isIntersecting ? seen.add(x.target) : seen.delete(x.target));
     if (seen.size && !running) { running = true; requestAnimationFrame(tick); } }, { rootMargin: '150px' });
