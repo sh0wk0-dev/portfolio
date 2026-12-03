@@ -16,13 +16,13 @@
   #stage {
     position: relative;
     width: 100%;
-    --h: 9103;                       /* ページ全体の高さ(設計座標)。大きくすると下にスクロールできる範囲が増える */
+    --h: 10400;                      /* ページ全体の高さ(設計座標)。大きくすると下にスクロールできる範囲が増える */
     aspect-ratio: calc(1088 / var(--h));
     overflow: hidden;
     background: #000;
   }
   #stage { container-type: inline-size; }  /* 文字の大きさを、ステージの幅に合わせて拡大縮小するため */
-  /* 最下部の水の上の「To be continued」。--y = 縦位置(設計座標)、--fs = 文字の大きさ(設計座標のpx) */
+  /* 最下部の「To be continued」。--y = 縦位置(設計座標)、--fs = 文字の大きさ(設計座標のpx) */
   #stage .ending {
     position: absolute; left: 0; width: 100%; text-align: center;
     top: calc(var(--y) / var(--h) * 100%);
@@ -123,6 +123,7 @@
   <img class="layer" src="layers/mizu.webp" style="--x:0; --y:3708.7; --w:1088" alt=""> <!-- 水面 -->
   <canvas class="layer" id="shadow" width="1600" height="1340" style="--x:0; --y:3729.1; --w:1088"></canvas> <!-- 山の下の影(mizu.webp の y=1960〜3300 を、横の帯ごとに少しずらして描き直す。山 yama はこの上に重なる) -->
   <img class="layer" src="layers/mizu-lower.webp" style="--x:0; --y:6047; --w:1088" alt=""> <!-- 下の湖の水面(新しい絵。上端は mizu.webp と同じ模様でつながる。滝つぼの波紋 takitsubo はこの上に重なる。画像は 712px 幅) -->
+  <img class="layer" src="layers/stream.webp" style="--x:0; --y:6899; --w:1088" alt=""> <!-- 鳥の下に続く絵(シダ・岩・すずらん・クローバー)。見本 mihon.png の y=810 から下の1枚絵で、上端 140px はなだらかに透明。パーツが届いたら分けて差し替える -->
   <img class="layer tsubo tsubo1" src="layers/takitsubo1.webp" style="--x:0; --y:5415.5; --w:1088" alt=""> <!-- 滝つぼの波紋 1→2→3→2 と繰り返す。岩(苔)の後ろに置く -->
   <img class="layer tsubo tsubo2" src="layers/takitsubo2.webp" style="--x:0; --y:5415.5; --w:1088" alt="">
   <img class="layer tsubo tsubo3" src="layers/takitsubo3.webp" style="--x:0; --y:5415.5; --w:1088" alt="">
@@ -152,7 +153,7 @@
   <img class="layer branch" src="layers/ki2-right.webp" style="--x:544; --y:4245.9; --w:598.4; transform-origin:90.91% 57.5%" alt="">
   <img class="layer branch lower" src="layers/ki1-left.webp" style="--x:-54.4; --y:4487.9; --w:598.4; transform-origin:3.2% 97.8%" alt="">
   <img class="layer branch lower" src="layers/ki1-right.webp" style="--x:544; --y:4537.9; --w:598.4; transform-origin:96.4% 94.3%" alt=""> <!-- 下の枝は、上の枝 ki.png を左右反転したもの。支点は木の根元(画面の外、幹の下端) -->
-  <p class="ending" style="--y:8100; --fs:30">To be continued</p> <!-- 最下部の水の中央の文字 -->
+  <p class="ending" style="--y:10270; --fs:30">To be continued</p> <!-- 絵の下の黒い余白の中央の文字 -->
 </div>
 
 <script>
