@@ -748,7 +748,8 @@ const TENTO_HOME = 4;
 <script>
 // ===== 朝日の光の筋: 左上の光の元から、筋に沿って光が伸びる =====
 // 1 周の流れ: 伸びる → しばらく光る → すっと薄くなる → 休む。筋ごとに時間をずらして繰り返す
-const RAY_BASE   = 0.2;    // 光っていないときの筋の明るさ(0〜1)。0 にすると完全に消える
+const RAY_BASE   = 0.1;    // 光っていないとき(一番薄いとき)の筋の濃さ(0〜1。1 = 元の絵のまま)。0 にすると完全に消える
+const RAY_MAX    = 0.8;    // 光っているとき(一番濃いとき)の筋の濃さ
 const RAY_CYCLE  = 8;      // 1 周の秒数(大きいほどゆっくり)
 const RAY_GROW   = 0.45;   // 1 周のうち、光が先まで伸びるのにかける割合
 const RAY_HOLD   = 0.2;    // 伸びきったまま光る割合
@@ -764,7 +765,7 @@ const RAYS = [[5, 29, 2100, 0.30], [29, 43.5, 2500, 0], [43.5, 56, 3000, 0.55], 
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let visible = false, ready = false, running = false, last = 0;
   const start = () => { if (visible && ready && !running) { running = true; requestAnimationFrame(tick); } };
-  img.onload = () => { if (still) { g.drawImage(img, 0, 0, cv.width, cv.height); return; } ready = true; start(); };
+  img.onload = () => { if (still) { g.globalAlpha = RAY_MAX; g.drawImage(img, 0, 0, cv.width, cv.height); return; } ready = true; start(); };
   new IntersectionObserver(e => { visible = e[0].isIntersecting; start(); }, { rootMargin: '150px' }).observe(cv);
   const smooth = k => k * k * (3 - 2 * k);
   function tick(ts){
@@ -780,7 +781,7 @@ const RAYS = [[5, 29, 2100, 0.30], [29, 43.5, 2500, 0], [43.5, 56, 3000, 0.55], 
       const grow = Math.min(1, r / RAY_GROW);
       const front = (1 - Math.pow(1 - grow, 1.6)) * (len + RAY_SOFT);      // 光の先端の位置(出だしが速く、先でゆっくり)
       const fade = r < RAY_GROW + RAY_HOLD ? 1 : 1 - smooth(Math.min(1, (r - RAY_GROW - RAY_HOLD) / RAY_FADE));
-      const lit = RAY_BASE + (1 - RAY_BASE) * fade;
+      const lit = RAY_BASE + (RAY_MAX - RAY_BASE) * fade;
       const R = (len + RAY_SOFT) * s;
       const gr = g.createRadialGradient(o[0], o[1], 0, o[0], o[1], R);
       const p0 = Math.max(0, front - RAY_SOFT) * s / R, p1 = Math.max(1, front) * s / R;
