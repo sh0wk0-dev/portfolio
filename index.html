@@ -128,7 +128,7 @@
   <img class="layer" src="layers/mizu-lower.webp" style="--x:0; --y:6047; --w:1088" alt=""> <!-- 下の湖の水面(新しい絵。上端は mizu.webp と同じ模様でつながる。滝つぼの波紋 takitsubo はこの上に重なる。画像は 712px 幅) -->
   <!-- ピンクの鳥の下の場面(奥から手前の順)。位置は見本 mihon.png と照合: 設計座標 = mihon の px × 0.68(縦は + 6348.2) -->
   <img class="layer" src="layers/iwa.webp" style="--x:-0.7; --y:7909.1; --w:1088.0" alt=""> <!-- 岩と地面(下端は設計座標 10196。iwa_base.png の上 3364 行) -->
-  <img class="layer" src="layers/asahi.webp" style="--x:0.0; --y:7681.0; --w:1088.0" alt=""> <!-- 朝日の光の筋 -->
+  <canvas class="layer" id="asahi" width="1000" height="1521" style="--x:0; --y:7681.0; --w:1088"></canvas> <!-- 朝日の光の筋(asahi.webp を筋ごとに、左上から右下へ光が伸びるように描く) -->
   <img class="layer plant" src="layers/shida-lower.webp" style="--x:-380.1; --y:7901.7; --w:871.8" alt="" data-plant="shidaLower" data-pivot="-346.1,8452.5"> <!-- シダ(左下の濃い色) -->
   <img class="layer plant" src="layers/shida-left.webp" style="--x:-119.3; --y:6945.2; --w:758.9" alt="" data-plant="shidaLeft" data-pivot="-51.3,7645.6"> <!-- シダ(左上) -->
   <img class="layer plant" src="layers/shida-right.webp" style="--x:519.5; --y:7342.0; --w:792.9" alt="" data-plant="shidaRight" data-pivot="1267.5,7984.6"> <!-- シダ(右) -->
@@ -742,6 +742,56 @@ const TENTO_HOME = 4;
       it.el.style.transform = 'translate(' + cq(q[0] - it.hook[0]) + ',' + cq(q[1] - it.hook[1]) + ') rotate(' + (a + swing).toFixed(3) + 'deg)';
     }
     walk(t);
+  }
+})();
+</script>
+<script>
+// ===== 朝日の光の筋: 左上の光の元から、筋に沿って光が伸びる =====
+// 1 周の流れ: 伸びる → しばらく光る → すっと薄くなる → 休む。筋ごとに時間をずらして繰り返す
+const RAY_BASE   = 0.2;    // 光っていないときの筋の明るさ(0〜1)。0 にすると完全に消える
+const RAY_CYCLE  = 8;      // 1 周の秒数(大きいほどゆっくり)
+const RAY_GROW   = 0.45;   // 1 周のうち、光が先まで伸びるのにかける割合
+const RAY_HOLD   = 0.2;    // 伸びきったまま光る割合
+const RAY_FADE   = 0.25;   // 薄くなっていく割合(残りは休み)
+const RAY_SOFT   = 600;    // 伸びていく光の先端のぼかし幅(asahi.webp の px)
+const RAY_ORIGIN = [-150, -30];   // 筋が集まる光の元(asahi.webp の px。画面の左上の外)
+// 筋ごと: [扇形の始まりの角度, 終わりの角度(度。0=右, 90=下), 光の元から先端までの長さ, 1 周の中でのずらし(0〜1)]
+const RAYS = [[5, 29, 2100, 0.30], [29, 43.5, 2500, 0], [43.5, 56, 3000, 0.55], [56, 78, 2800, 0.15]];
+(function(){
+  const cv = document.getElementById('asahi'); if (!cv) return;
+  const g = cv.getContext('2d');
+  const img = new Image(); img.src = 'layers/asahi.webp';
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let visible = false, ready = false, running = false, last = 0;
+  const start = () => { if (visible && ready && !running) { running = true; requestAnimationFrame(tick); } };
+  img.onload = () => { if (still) { g.drawImage(img, 0, 0, cv.width, cv.height); return; } ready = true; start(); };
+  new IntersectionObserver(e => { visible = e[0].isIntersecting; start(); }, { rootMargin: '150px' }).observe(cv);
+  const smooth = k => k * k * (3 - 2 * k);
+  function tick(ts){
+    if (!visible) { running = false; return; }
+    requestAnimationFrame(tick);
+    if (ts - last < frameGap(33)) return; last = ts;                  // 約30コマ/秒
+    const freq = loopFreq(1 / RAY_CYCLE), s = cv.width / img.width, o = [RAY_ORIGIN[0] * s, RAY_ORIGIN[1] * s];
+    g.globalCompositeOperation = 'source-over';
+    g.clearRect(0, 0, cv.width, cv.height);
+    // まず「どこをどれだけ光らせるか」を扇形ごとに塗り、その形の中にだけ筋の絵を描く
+    for (const [a0, a1, len, shift] of RAYS) {
+      const r = (ts / 1000 * freq + shift) % 1;
+      const grow = Math.min(1, r / RAY_GROW);
+      const front = (1 - Math.pow(1 - grow, 1.6)) * (len + RAY_SOFT);      // 光の先端の位置(出だしが速く、先でゆっくり)
+      const fade = r < RAY_GROW + RAY_HOLD ? 1 : 1 - smooth(Math.min(1, (r - RAY_GROW - RAY_HOLD) / RAY_FADE));
+      const lit = RAY_BASE + (1 - RAY_BASE) * fade;
+      const R = (len + RAY_SOFT) * s;
+      const gr = g.createRadialGradient(o[0], o[1], 0, o[0], o[1], R);
+      const p0 = Math.max(0, front - RAY_SOFT) * s / R, p1 = Math.max(1, front) * s / R;
+      gr.addColorStop(0, 'rgba(0,0,0,' + (front > 0 ? lit : RAY_BASE) + ')');
+      gr.addColorStop(Math.min(1, p0), 'rgba(0,0,0,' + (front > 0 ? lit : RAY_BASE) + ')');
+      gr.addColorStop(Math.min(1, Math.max(p0, p1)), 'rgba(0,0,0,' + RAY_BASE + ')');
+      g.fillStyle = gr;
+      g.beginPath(); g.moveTo(o[0], o[1]); g.arc(o[0], o[1], R, a0 * Math.PI / 180, a1 * Math.PI / 180); g.closePath(); g.fill();
+    }
+    g.globalCompositeOperation = 'source-in';
+    g.drawImage(img, 0, 0, cv.width, cv.height);
   }
 })();
 </script>
