@@ -90,6 +90,10 @@
   #stage .branch { will-change: transform; }
   /* 下の枝(ki1)の大きさ。1 = 上の枝と同じ。支点(木の根元)を中心に縮むので、根元の位置は動かない */
   #stage .branch.lower { scale: 0.9; }
+  /* 下の場面の植物とてんとう虫: 動きは下の JS(PLANTS など)。floor は絵の下端より下を隠す黒い面 */
+  #stage .plant, #stage #tento { will-change: transform; }
+  #stage .sun-dot { will-change: opacity; }
+  #stage .floor { height: calc((var(--h) - var(--y)) / var(--h) * 100%); background: #000; }
   /* 葉 1 枚ぶんのスプライト(JS が生成) */
   #stage .leaf { position: absolute; will-change: transform; pointer-events: none; }
   #stage .dot  { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%;
@@ -126,23 +130,41 @@
   <!-- ピンクの鳥の下の場面(奥から手前の順)。位置は見本 mihon.png と照合: 設計座標 = mihon の px × 0.68(縦は + 6348.2) -->
   <img class="layer" src="layers/iwa.webp" style="--x:-0.7; --y:7909.1; --w:1088.0" alt=""> <!-- 岩と地面(下端は設計座標 10196。iwa_base.png の上 3364 行) -->
   <img class="layer" src="layers/asahi.webp" style="--x:0.0; --y:7681.0; --w:1088.0" alt=""> <!-- 朝日の光の筋 -->
-  <img class="layer" src="layers/shida-lower.webp" style="--x:-380.1; --y:7901.7; --w:871.8" alt=""> <!-- シダ(左下の濃い色) -->
-  <img class="layer" src="layers/shida-left.webp" style="--x:-119.3; --y:6945.2; --w:758.9" alt=""> <!-- シダ(左上) -->
-  <img class="layer" src="layers/shida-right.webp" style="--x:519.5; --y:7342.0; --w:792.9" alt=""> <!-- シダ(右) -->
-  <img class="layer" src="layers/hana.webp" style="--x:423.3; --y:8150.1; --w:247.5" alt=""> <!-- 白い花 -->
-  <img class="layer" src="layers/suzuran-happa-l.webp" style="--x:-181.2; --y:8542.6; --w:522.2" alt=""> <!-- すずらん(左)の葉 -->
-  <img class="layer" src="layers/suzuran-kuki-l.webp" style="--x:-19.2; --y:8581.2; --w:341.4" alt=""> <!-- すずらん(左)の茎 -->
-  <img class="layer" src="layers/suzuran-hana-l.webp" style="--x:49.6; --y:8590.5; --w:308.0" alt=""> <!-- すずらん(左)の花 -->
-  <img class="layer" src="layers/suzuran-happa-r1.webp" style="--x:732.2; --y:8347.9; --w:527.0" alt=""> <!-- すずらん(右上)の葉(反転・縮小) -->
-  <img class="layer" src="layers/suzuran-kuki-r1.webp" style="--x:753.3; --y:8398.1; --w:351.6" alt=""> <!-- すずらん(右上)の茎(反転・縮小) -->
-  <img class="layer" src="layers/suzuran-hana-r1.webp" style="--x:721.5; --y:8412.7; --w:306.0" alt=""> <!-- すずらん(右上)の花(反転・縮小) -->
-  <img class="layer" src="layers/suzuran-happa-r2.webp" style="--x:715.2; --y:8566.2; --w:611.3" alt=""> <!-- すずらん(右下)の葉(反転・縮小) -->
-  <img class="layer" src="layers/suzuran-kuki-r2.webp" style="--x:742.8; --y:8646.1; --w:429.8" alt=""> <!-- すずらん(右下)の茎(反転・縮小) -->
-  <img class="layer" src="layers/suzuran-hana-r2.webp" style="--x:714.5; --y:8674.7; --w:351.6" alt=""> <!-- すずらん(右下)の花(反転・縮小) -->
-  <img class="layer" src="layers/asahi-kirakira.webp" style="--x:-13.6; --y:7215.9; --w:1228.1" alt=""> <!-- 朝日の光の粒 -->
-  <img class="layer" src="layers/kusa.webp" style="--x:106.8; --y:8732.3; --w:1145.1" alt=""> <!-- 手前の葉の枝 -->
-  <img class="layer" src="layers/tentoumushi.webp" style="--x:707.7; --y:9298.2; --w:83.6" alt=""> <!-- てんとう虫 -->
-  <img class="layer" src="layers/ichigo.webp" style="--x:-41.8; --y:9582.8; --w:750.0" alt=""> <!-- 野いちご(実が見えないよう ichigo.png の上 902 行で切る。下端 10196) -->
+  <img class="layer plant" src="layers/shida-lower.webp" style="--x:-380.1; --y:7901.7; --w:871.8" alt="" data-plant="shidaLower" data-pivot="-346.1,8452.5"> <!-- シダ(左下の濃い色) -->
+  <img class="layer plant" src="layers/shida-left.webp" style="--x:-119.3; --y:6945.2; --w:758.9" alt="" data-plant="shidaLeft" data-pivot="-51.3,7645.6"> <!-- シダ(左上) -->
+  <img class="layer plant" src="layers/shida-right.webp" style="--x:519.5; --y:7342.0; --w:792.9" alt="" data-plant="shidaRight" data-pivot="1267.5,7984.6"> <!-- シダ(右) -->
+  <img class="layer plant" src="layers/hana.webp" style="--x:423.3; --y:8150.1; --w:247.5" alt="" data-plant="hana" data-pivot="477.7,8384.7"> <!-- 白い花 -->
+  <img class="layer plant" src="layers/suzuran-happa-l.webp" style="--x:-181.2; --y:8542.6; --w:522.2" alt="" data-plant="happaL" data-pivot="-7.8,9035.6"> <!-- すずらん(左)の葉 -->
+  <img class="layer plant" src="layers/suzuran-kuki-l.webp" style="--x:-19.2; --y:8581.2; --w:341.4" alt="" data-plant="kukiL" data-pivot="-13.7,9035.4"> <!-- すずらん(左)の茎 -->
+  <img class="layer plant" src="layers/suzuran-bell-l1.webp" style="--x:310.1; --y:8590.5; --w:47.6" alt="" data-plant="kukiL" data-pivot="-13.7,9035.4" data-hook="329.8,8593.2"> <!-- すずらん(左)の花(1輪ずつ揺れる) -->
+  <img class="layer plant" src="layers/suzuran-bell-l2.webp" style="--x:260.4; --y:8617.0; --w:46.2" alt="" data-plant="kukiL" data-pivot="-13.7,9035.4" data-hook="280.2,8619.7">
+  <img class="layer plant" src="layers/suzuran-bell-l3.webp" style="--x:199.9; --y:8643.5; --w:43.5" alt="" data-plant="kukiL" data-pivot="-13.7,9035.4" data-hook="219.6,8646.3">
+  <img class="layer plant" src="layers/suzuran-bell-l4.webp" style="--x:139.4; --y:8685.7; --w:45.6" alt="" data-plant="kukiL" data-pivot="-13.7,9035.4" data-hook="159.1,8688.4">
+  <img class="layer plant" src="layers/suzuran-bell-l5.webp" style="--x:87.7; --y:8758.5; --w:44.2" alt="" data-plant="kukiL" data-pivot="-13.7,9035.4" data-hook="107.4,8761.2">
+  <img class="layer plant" src="layers/suzuran-bell-l6.webp" style="--x:49.6; --y:8833.9; --w:44.2" alt="" data-plant="kukiL" data-pivot="-13.7,9035.4" data-hook="70.0,8836.7">
+  <img class="layer plant" src="layers/suzuran-happa-r1.webp" style="--x:732.2; --y:8347.9; --w:527.0" alt="" data-plant="happaR1" data-pivot="1096.5,8812.4"> <!-- すずらん(右上)の葉(反転・縮小) -->
+  <img class="layer plant" src="layers/suzuran-kuki-r1.webp" style="--x:753.3; --y:8398.1; --w:351.6" alt="" data-plant="kukiR1" data-pivot="1099.8,8813.0"> <!-- すずらん(右上)の茎(反転・縮小) -->
+  <img class="layer plant" src="layers/suzuran-bell-r11.webp" style="--x:722.2; --y:8436.5; --w:46.2" alt="" data-plant="kukiR1" data-pivot="1099.8,8813.0" data-hook="746.9,8439.5"> <!-- すずらん(右上)の花(1輪ずつ揺れる)(反転・縮小) -->
+  <img class="layer plant" src="layers/suzuran-bell-r12.webp" style="--x:771.1; --y:8454.8; --w:44.2" alt="" data-plant="kukiR1" data-pivot="1099.8,8813.0" data-hook="794.5,8459.4">
+  <img class="layer plant" src="layers/suzuran-bell-r13.webp" style="--x:832.3; --y:8473.9; --w:41.5" alt="" data-plant="kukiR1" data-pivot="1099.8,8813.0" data-hook="852.1,8478.3">
+  <img class="layer plant" src="layers/suzuran-bell-r14.webp" style="--x:888.1; --y:8507.2; --w:44.2" alt="" data-plant="kukiR1" data-pivot="1099.8,8813.0" data-hook="911.0,8511.4">
+  <img class="layer plant" src="layers/suzuran-bell-r15.webp" style="--x:943.2; --y:8569.1; --w:43.5" alt="" data-plant="kukiR1" data-pivot="1099.8,8813.0" data-hook="964.6,8573.3">
+  <img class="layer plant" src="layers/suzuran-bell-r16.webp" style="--x:984.6; --y:8634.4; --w:42.8" alt="" data-plant="kukiR1" data-pivot="1099.8,8813.0" data-hook="1005.4,8638.9">
+  <img class="layer plant" src="layers/suzuran-happa-r2.webp" style="--x:715.2; --y:8566.2; --w:611.3" alt="" data-plant="happaR2" data-pivot="1161.2,9044.5"> <!-- すずらん(右下)の葉(反転・縮小) -->
+  <img class="layer plant" src="layers/suzuran-kuki-r2.webp" style="--x:742.8; --y:8646.1; --w:429.8" alt="" data-plant="kukiR2" data-pivot="1167.0,9042.6"> <!-- すずらん(右下)の茎(反転・縮小) -->
+  <img class="layer plant" src="layers/suzuran-bell-r21.webp" style="--x:717.3; --y:8753.6; --w:47.6" alt="" data-plant="kukiR2" data-pivot="1167.0,9042.6" data-hook="739.4,8758.4"> <!-- すずらん(右下)の花(1輪ずつ揺れる)(反転・縮小) -->
+  <img class="layer plant" src="layers/suzuran-bell-r22.webp" style="--x:774.4; --y:8761.7; --w:40.8" alt="" data-plant="kukiR2" data-pivot="1167.0,9042.6" data-hook="790.3,8767.1">
+  <img class="layer plant" src="layers/suzuran-bell-r23.webp" style="--x:834.9; --y:8767.8; --w:41.5" alt="" data-plant="kukiR2" data-pivot="1167.0,9042.6" data-hook="850.6,8772.5">
+  <img class="layer plant" src="layers/suzuran-bell-r24.webp" style="--x:899.5; --y:8786.9; --w:42.2" alt="" data-plant="kukiR2" data-pivot="1167.0,9042.6" data-hook="915.5,8791.6">
+  <img class="layer plant" src="layers/suzuran-bell-r25.webp" style="--x:965.5; --y:8835.2; --w:41.5" alt="" data-plant="kukiR2" data-pivot="1167.0,9042.6" data-hook="981.6,8839.8">
+  <img class="layer plant" src="layers/suzuran-bell-r26.webp" style="--x:1020.5; --y:8889.6; --w:44.9" alt="" data-plant="kukiR2" data-pivot="1167.0,9042.6" data-hook="1036.1,8894.5">
+  <img class="layer sun-dot" src="layers/asahi-kirakira1.webp" style="--x:-13.6; --y:7215.9; --w:1228.1" alt=""> <!-- 朝日の光の粒(3枚に分けて、ずらして明滅) -->
+  <img class="layer sun-dot" src="layers/asahi-kirakira2.webp" style="--x:-13.6; --y:7215.9; --w:1228.1" alt="">
+  <img class="layer sun-dot" src="layers/asahi-kirakira3.webp" style="--x:-13.6; --y:7215.9; --w:1228.1" alt="">
+  <img class="layer plant" src="layers/kusa.webp" style="--x:106.8; --y:8732.3; --w:1145.1" alt="" data-plant="kusa" data-pivot="1160.8,9850.9"> <!-- 手前の葉の枝 -->
+  <img id="tento" class="layer" src="layers/tentoumushi.webp" style="--x:707.7; --y:9298.2; --w:83.6" alt=""> <!-- てんとう虫(手前の葉の枝の上を歩く) -->
+  <img class="layer plant" src="layers/ichigo.webp" style="--x:-41.8; --y:9582.8; --w:750.0" alt="" data-plant="ichigo" data-pivot="-14.6,10330.8"> <!-- 野いちご(ichigo.png の上 990 行。設計座標 10196 より下は次の黒い面で隠し、実は見せない) -->
+  <div class="layer floor" style="--x:0; --y:10196; --w:1088"></div> <!-- 絵の下端より下の黒い面 -->
   <img class="layer tsubo tsubo1" src="layers/takitsubo1.webp" style="--x:0; --y:5415.5; --w:1088" alt=""> <!-- 滝つぼの波紋 1→2→3→2 と繰り返す。岩(苔)の後ろに置く -->
   <img class="layer tsubo tsubo2" src="layers/takitsubo2.webp" style="--x:0; --y:5415.5; --w:1088" alt="">
   <img class="layer tsubo tsubo3" src="layers/takitsubo3.webp" style="--x:0; --y:5415.5; --w:1088" alt="">
@@ -641,6 +663,93 @@ const BRANCH_SPEED = 1.6;       // 揺れの速さ(大きいほど速い)
       it.el.style.transform = 'rotate(' + (v / sum * BRANCH_SWAY).toFixed(3) + 'deg)';
     }
     requestAnimationFrame(tick);
+  }
+})();
+</script>
+<script>
+// ===== 下の場面: 植物の揺れ・光の粒の明滅・てんとう虫の散歩 =====
+// 植物ごとの揺れ: amp = 揺れる角度(度) / period = 1往復のおおよその秒数。回転の中心は各 <img> の data-pivot(茎の根元、設計座標)
+const PLANTS = {
+  shidaLeft: { amp: 1.2, period: 7 },  shidaRight: { amp: 1.2, period: 8 },  shidaLower: { amp: 1.1, period: 7.5 },
+  kusa:      { amp: 0.8, period: 8 },  ichigo:     { amp: 0.9, period: 6.5 }, hana:       { amp: 2.0, period: 5 },
+  happaL:    { amp: 0.9, period: 6 },  happaR1:    { amp: 0.9, period: 6.6 }, happaR2:    { amp: 0.8, period: 7.2 },
+  kukiL:     { amp: 1.0, period: 5 },  kukiR1:     { amp: 1.0, period: 5.6 }, kukiR2:     { amp: 1.0, period: 4.6 },   // すずらんの茎(花もいっしょに動く)
+};
+const BELL_SWAY    = 6;      // すずらんの花 1 輪の揺れ(度)
+const BELL_PERIOD  = 2.6;    // 花の揺れの 1 往復の秒数
+const SUN_MIN      = 0.15;   // 朝日の光の粒の一番暗いときの明るさ(0〜1)
+const SUN_PERIODS  = [5, 6.5, 8];   // 3 枚の粒それぞれの明滅の秒数(大きいほどゆっくり)
+const TENTO_CYCLE  = 24;     // てんとう虫の散歩 1 周の秒数
+const TENTO_WIGGLE = 4;      // 歩くときの体の振れ(度)
+// てんとう虫の歩く道(設計座標。手前の葉の枝の主な茎。先頭が左上)。TENTO_HOME = 最初にいる点の番号
+const TENTO_PATH = [[487.6,9179.7],[548.8,9216.5],[616.8,9257.3],[678,9298.1],[749.4,9342.3],[814,9396],[868.4,9446.3],[909.2,9488.5]];
+const TENTO_HOME = 4;
+// 散歩の予定 [始まる割合, 終わる割合, 点の番号(から, まで), 体の向き(から, まで。0=左上向き, 180=右下向き)]
+const TENTO_PLAN = [
+  [0,    0.12, 4, 4,   0,   0],   // 休む
+  [0.12, 0.34, 4, 0,   0,   0],   // 上へ歩く
+  [0.34, 0.40, 0, 0,   0,   0],
+  [0.40, 0.45, 0, 0,   0, 180],   // 向きを変える
+  [0.45, 0.78, 0, 7, 180, 180],   // 下へ歩く
+  [0.78, 0.83, 7, 7, 180, 360],   // 向きを変える
+  [0.83, 1,    7, 4, 360, 360],   // 元の場所へ戻る
+];
+(function(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const stage = document.getElementById('stage');
+  const num = (el, k) => parseFloat(el.style.getPropertyValue(k));
+  const pair = s => s.split(',').map(Number);
+  const cq = v => (v / 1088 * 100).toFixed(4) + 'cqw';
+  const rot = (p, c, deg) => { const a = deg * Math.PI / 180, x = p[0] - c[0], y = p[1] - c[1];
+    return [c[0] + x * Math.cos(a) - y * Math.sin(a), c[1] + x * Math.sin(a) + y * Math.cos(a)]; };
+  const wave = (t, period, phase) => Math.sin(t * loopRate(6.2832 / period) + phase);
+  // 同じ植物(茎と花)は同じ位相で動かす
+  const seed = {}; Object.keys(PLANTS).forEach((k, i) => seed[k] = i * 2.1);
+  const plantAngle = (name, t) => { const p = PLANTS[name];
+    return p.amp * (0.75 * wave(t, p.period, seed[name]) + 0.25 * wave(t, p.period * 0.43, seed[name] * 1.7)); };
+  const items = [...document.querySelectorAll('#stage .plant')].map((el, i) => {
+    const pivot = pair(el.dataset.pivot), hook = el.dataset.hook ? pair(el.dataset.hook) : null, o = hook || pivot;
+    el.style.transformOrigin = cq(o[0] - num(el, '--x')) + ' ' + cq(o[1] - num(el, '--y'));
+    return { el, name: el.dataset.plant, pivot, hook, phase: i * 1.9 };
+  });
+  const dots = [...document.querySelectorAll('#stage .sun-dot')];
+  // てんとう虫
+  const tento = document.getElementById('tento'), kusa = items.find(it => it.name === 'kusa');
+  const tw = num(tento, '--w'), center = [num(tento, '--x') + tw / 2, num(tento, '--y') + tw * 116 / 123 / 2];
+  const heading = (i) => { const a = TENTO_PATH[Math.min(i + 1, TENTO_PATH.length - 1)], b = TENTO_PATH[Math.max(i - 1, 0)];
+    return Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI; };           // 点 i で左上向きの角度
+  const at = u => { const i = Math.min(Math.floor(u), TENTO_PATH.length - 2), f = u - i, a = TENTO_PATH[i], b = TENTO_PATH[i + 1];
+    return { p: [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], dir: heading(i) * (1 - f) + heading(i + 1) * f }; };
+  const home = at(TENTO_HOME);
+  function walk(t){
+    const cycle = 1 / loopFreq(1 / TENTO_CYCLE), r = (t % cycle) / cycle;
+    const s = TENTO_PLAN.find(s => r < s[1]) || TENTO_PLAN[TENTO_PLAN.length - 1];
+    const k = (r - s[0]) / (s[1] - s[0]), e = k * k * (3 - 2 * k);
+    const here = at(s[2] + (s[3] - s[2]) * e), moving = s[2] !== s[3] || s[4] !== s[5];
+    const wig = moving ? TENTO_WIGGLE * wave(t, 0.25, 0) * Math.min(1, k * 8, (1 - k) * 8) : 0;
+    const sway = plantAngle('kusa', t);                                        // 枝といっしょに揺れる
+    const p = rot([center[0] + here.p[0] - home.p[0], center[1] + here.p[1] - home.p[1]], kusa.pivot, sway);
+    const a = here.dir - home.dir + s[4] + (s[5] - s[4]) * e + wig + sway;
+    tento.style.transform = 'translate(' + cq(p[0] - center[0]) + ',' + cq(p[1] - center[1]) + ') rotate(' + a.toFixed(2) + 'deg)';
+  }
+  const seen = new Set(); let running = false, last = 0;
+  const io = new IntersectionObserver(es => { es.forEach(x => x.isIntersecting ? seen.add(x.target) : seen.delete(x.target));
+    if (seen.size && !running) { running = true; requestAnimationFrame(tick); } }, { rootMargin: '150px' });
+  [...items.map(it => it.el), ...dots, tento].forEach(el => io.observe(el));
+  function tick(ts){
+    if (!seen.size) { running = false; return; }
+    requestAnimationFrame(tick);
+    if (ts - last < frameGap(0)) return; last = ts;                            // スマホでスクロール中は間引く
+    const t = ts / 1000;
+    for (const it of items) {
+      if (!seen.has(it.el) && !(it.name === 'kusa')) continue;
+      const a = plantAngle(it.name, t);
+      if (!it.hook) { it.el.style.transform = 'rotate(' + a.toFixed(3) + 'deg)'; continue; }
+      const q = rot(it.hook, it.pivot, a), swing = BELL_SWAY * wave(t, BELL_PERIOD, it.phase);   // 茎についていきながら、花は付け根を中心に揺れる
+      it.el.style.transform = 'translate(' + cq(q[0] - it.hook[0]) + ',' + cq(q[1] - it.hook[1]) + ') rotate(' + (a + swing).toFixed(3) + 'deg)';
+    }
+    dots.forEach((el, i) => el.style.opacity = (SUN_MIN + (1 - SUN_MIN) * (0.5 + 0.5 * wave(t, SUN_PERIODS[i], i * 2.1))).toFixed(3));
+    walk(t);
   }
 })();
 </script>
